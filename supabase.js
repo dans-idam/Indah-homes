@@ -89,7 +89,7 @@
       const monthMap = { Jan:"01", Feb:"02", Mar:"03", Apr:"04", Mei:"05", Jun:"06", Jul:"07", Agu:"08", Sep:"09", Okt:"10", Nov:"11", Des:"12" };
       const match = dateText.match(/^(\d{1,2})\s+(\S+)\s+(\d{4})$/);
       const purchase_date = match && monthMap[match[2]] ? `${match[3]}-${monthMap[match[2]]}-${match[1].padStart(2,"0")}` : null;
-      return { name, brand, category: "Elektronik", purchase_date, purchase_price: Number(price) || null, status, icon };
+      return { name, brand, category: row.dataset.category || "Peralatan", purchase_date, purchase_price: Number(price) || null, status, icon };
     }).filter((asset) => asset.name);
   };
 
