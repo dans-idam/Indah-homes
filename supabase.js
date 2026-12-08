@@ -55,6 +55,7 @@
     <input id="rumaAuthPassword" name="password" type="password" autocomplete="current-password" required minlength="8" placeholder="Minimal 8 karakter">
     <div id="rumaAuthMessage" role="status" aria-live="polite"></div>
     <button class="btn-primary" type="submit" style="width:100%">Masuk</button>
+    <button id="rumaForgotPassword" type="button" style="width:100%;margin-top:10px;border:0;background:none;color:#286b50;font-weight:700;cursor:pointer">Lupa password?</button>
     <button id="rumaMagicLink" type="button" style="width:100%;margin-top:10px;border:0;background:none;color:#286b50;font-weight:700;cursor:pointer">Kirim tautan login sebagai gantinya</button>
   </form>`;
   document.body.appendChild(gate);
@@ -67,6 +68,33 @@
     }
   };
   const showGate = (show) => { gate.hidden = !show; };
+  let recoveryUser = null;
+  const showPasswordRecovery = () => {
+    gate.innerHTML = `<form class="ruma-auth-card" id="rumaRecoveryForm">
+      <h1>Buat password baru</h1>
+      <p>Masukkan password baru untuk akun Ruma Anda.</p>
+      <label for="rumaNewPassword">Password baru</label>
+      <input id="rumaNewPassword" name="password" type="password" autocomplete="new-password" required minlength="8" placeholder="Minimal 8 karakter">
+      <label for="rumaConfirmPassword">Ulangi password</label>
+      <input id="rumaConfirmPassword" name="confirmPassword" type="password" autocomplete="new-password" required minlength="8" placeholder="Ulangi password baru">
+      <div id="rumaAuthMessage" role="status" aria-live="polite"></div>
+      <button class="btn-primary" type="submit" style="width:100%">Simpan password baru</button>
+    </form>`;
+    gate.hidden = false;
+    document.getElementById("rumaRecoveryForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const values = new FormData(event.currentTarget);
+      const password = String(values.get("password") || "");
+      const confirmPassword = String(values.get("confirmPassword") || "");
+      if (password.length < 8) { showMessage("Password minimal 8 karakter."); return; }
+      if (password !== confirmPassword) { showMessage("Kedua password belum sama."); return; }
+      showMessage("Menyimpan password baru…", false);
+      const { error } = await client.auth.updateUser({ password });
+      if (error) { showMessage("Password tidak dapat diperbarui: " + error.message); return; }
+      showMessage("Password berhasil diperbarui.", false);
+      if (recoveryUser) await startApp(recoveryUser);
+    });
+  };
   const getLegacyAssets = () => {
     try {
       const raw = localStorage.getItem("ruma-assets");
@@ -221,6 +249,16 @@
     showMessage(error ? "Tidak dapat masuk: " + error.message : "Berhasil masuk.", !!error);
   });
 
+  document.getElementById("rumaForgotPassword").addEventListener("click", async () => {
+    const email = String(document.getElementById("rumaAuthEmail").value || "").trim();
+    if (!email) { showMessage("Masukkan email terlebih dahulu."); return; }
+    showMessage("Mengirim tautan reset password…", false);
+    const { error } = await client.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin
+    });
+    showMessage(error ? "Tidak dapat mengirim tautan reset: " + error.message : "Tautan reset password sudah dikirim. Buka email di perangkat ini.", !!error);
+  });
+
   document.getElementById("rumaMagicLink").addEventListener("click", async () => {
     const email = String(document.getElementById("rumaAuthEmail").value || "").trim();
     if (!email) { showMessage("Masukkan email terlebih dahulu."); return; }
@@ -285,6 +323,11 @@
   const forceLogin = new URLSearchParams(window.location.search).has("login");
 
   client.auth.onAuthStateChange((event, session) => {
+    if (event === "PASSWORD_RECOVERY") {
+      recoveryUser = session?.user || null;
+      showPasswordRecovery();
+      return;
+    }
     if (forceLogin) {
       if (event === "SIGNED_OUT") showGate(true);
       return;
