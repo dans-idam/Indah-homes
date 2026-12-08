@@ -274,7 +274,13 @@
   document.getElementById("search")?.addEventListener("input", renderAssets);
   document.getElementById("categoryFilter")?.addEventListener("change", renderAssets);
 
+  const forceLogin = new URLSearchParams(window.location.search).has("login");
+
   client.auth.onAuthStateChange((event, session) => {
+    if (forceLogin) {
+      if (event === "SIGNED_OUT") showGate(true);
+      return;
+    }
     if (session?.user) void startApp(session.user);
     else if (event === "SIGNED_OUT") {
       user = null;
@@ -284,7 +290,13 @@
     }
   });
 
-  client.auth.getSession().then(({ data, error }) => {
+  if (forceLogin) {
+    showGate(true);
+    client.auth.signOut().then(({ error }) => {
+      if (error) showMessage("Tidak dapat mengakhiri sesi lama: " + error.message);
+      else window.history.replaceState({}, "", window.location.pathname);
+    });
+  } else client.auth.getSession().then(({ data, error }) => {
     if (error) {
       showGate(true);
       showMessage("Sesi belum dapat dimuat: " + error.message);
