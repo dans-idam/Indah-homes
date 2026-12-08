@@ -14,8 +14,8 @@
   const formatPrice = (value) => value ? "Rp " + Number(value).toLocaleString("id-ID") : "—";
   const normalizeDate = (value) => {
     if (!value) return null;
-    if (/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return value;
-    const match = String(value).match(/^(\\d{1,2})\\s+(\\S+)\\s+(\\d{4})$/);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+    const match = String(value).match(/^(\d{1,2})\s+(\S+)\s+(\d{4})$/);
     const monthMap = { Jan:"01", Feb:"02", Mar:"03", Apr:"04", Mei:"05", Jun:"06", Jul:"07", Agu:"08", Sep:"09", Okt:"10", Nov:"11", Des:"12" };
     return match && monthMap[match[2]] ? `${match[3]}-${monthMap[match[2]]}-${match[1].padStart(2,"0")}` : null;
   };
