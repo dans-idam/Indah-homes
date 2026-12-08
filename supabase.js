@@ -51,6 +51,8 @@
     <p>Masuk dengan email dan password untuk melihat serta menyimpan aset rumah dengan aman.</p>
     <label for="rumaAuthEmail">Email</label>
     <input id="rumaAuthEmail" name="email" type="email" autocomplete="email" required placeholder="nama@email.com">
+    <label for="rumaAuthPassword">Password</label>
+    <input id="rumaAuthPassword" name="password" type="password" autocomplete="current-password" required minlength="8" placeholder="Minimal 8 karakter">
     <div id="rumaAuthMessage" role="status" aria-live="polite"></div>
     <button class="btn-primary" type="submit" style="width:100%">Masuk</button>\n    <button id="rumaMagicLink" type="button" style="width:100%;margin-top:10px;border:0;background:none;color:#286b50;font-weight:700;cursor:pointer">Kirim tautan login sebagai gantinya</button>
   </form>`;
