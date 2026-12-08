@@ -6,6 +6,6 @@
 4. Open the app, enter an email, and use the one-time magic link. Supabase Auth must have email sign-in enabled.
 5. If Supabase has no assets yet, the app asks before importing the assets visible on that device. Declining leaves the cloud list empty. Existing records in Supabase load after sign-in.
 
-The table is private per Supabase user. Each signed-in user can read, add, update, and delete only rows whose `owner_id` is their own Auth user ID. This setup does not implement family sharing across different logins.
+The table is private per Supabase user. Each signed-in user can read, add, and delete only rows whose `owner_id` is their own Auth user ID. This setup does not implement family sharing across different logins.
 
 No Supabase service-role/secret key is used by the browser app.
