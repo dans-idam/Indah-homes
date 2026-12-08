@@ -12,6 +12,13 @@
     day: "2-digit", month: "short", year: "numeric"
   }) : "—";
   const formatPrice = (value) => value ? "Rp " + Number(value).toLocaleString("id-ID") : "—";
+  const normalizeDate = (value) => {
+    if (!value) return null;
+    if (/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return value;
+    const match = String(value).match(/^(\\d{1,2})\\s+(\\S+)\\s+(\\d{4})$/);
+    const monthMap = { Jan:"01", Feb:"02", Mar:"03", Apr:"04", Mei:"05", Jun:"06", Jul:"07", Agu:"08", Sep:"09", Okt:"10", Nov:"11", Des:"12" };
+    return match && monthMap[match[2]] ? `${match[3]}-${monthMap[match[2]]}-${match[1].padStart(2,"0")}` : null;
+  };
   let user = null;
   let cloudAssets = [];
   let initializedFor = null;
@@ -60,7 +67,16 @@
   const getLegacyAssets = () => {
     try {
       const raw = localStorage.getItem("ruma-assets");
-      if (raw) return JSON.parse(raw);
+      if (raw) {
+        const stored = JSON.parse(raw);
+        return Array.isArray(stored) ? stored.map((asset) => ({
+          ...asset,
+          purchase_date: normalizeDate(asset.purchase_date || asset.date),
+          purchase_price: asset.purchase_price ?? asset.price ?? null,
+          status: asset.status || "Terawat",
+          icon: asset.icon || "🏠"
+        })) : [];
+      }
     } catch (error) { console.warn("Could not read local Ruma assets", error); }
     return Array.from(document.querySelectorAll("#assetList .asset")).map((row) => {
       const columns = row.querySelectorAll(".date-col .col-value, .cost-col .col-value");
