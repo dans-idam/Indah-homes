@@ -54,7 +54,8 @@
     <label for="rumaAuthPassword">Password</label>
     <input id="rumaAuthPassword" name="password" type="password" autocomplete="current-password" required minlength="8" placeholder="Minimal 8 karakter">
     <div id="rumaAuthMessage" role="status" aria-live="polite"></div>
-    <button class="btn-primary" type="submit" style="width:100%">Masuk</button>\n    <button id="rumaMagicLink" type="button" style="width:100%;margin-top:10px;border:0;background:none;color:#286b50;font-weight:700;cursor:pointer">Kirim tautan login sebagai gantinya</button>
+    <button class="btn-primary" type="submit" style="width:100%">Masuk</button>
+    <button id="rumaMagicLink" type="button" style="width:100%;margin-top:10px;border:0;background:none;color:#286b50;font-weight:700;cursor:pointer">Kirim tautan login sebagai gantinya</button>
   </form>`;
   document.body.appendChild(gate);
 
@@ -187,7 +188,14 @@
       bar.id = "rumaAccountBar";
       target.prepend(bar);
     }
-    bar.innerHTML = `<span>${escapeHtml(user.email || "Akun tersambung")}</span><button type="button" id="rumaSetPassword">Atur password</button><button type="button" id="rumaSignOut">Keluar</button>`;\n    document.getElementById("rumaSetPassword").onclick = async () => {\n      const password = window.prompt("Buat password baru (minimal 8 karakter):");\n      if (password === null) return;\n      if (password.length < 8) { window.alert("Password minimal 8 karakter."); return; }\n      const { error } = await client.auth.updateUser({ password });\n      window.alert(error ? "Password tidak dapat diperbarui: " + error.message : "Password berhasil diatur. Berikutnya Anda dapat masuk dengan email dan password.");\n    };
+    bar.innerHTML = `<span>${escapeHtml(user.email || "Akun tersambung")}</span><button type="button" id="rumaSetPassword">Atur password</button><button type="button" id="rumaSignOut">Keluar</button>`;
+    document.getElementById("rumaSetPassword").onclick = async () => {
+      const password = window.prompt("Buat password baru (minimal 8 karakter):");
+      if (password === null) return;
+      if (password.length < 8) { window.alert("Password minimal 8 karakter."); return; }
+      const { error } = await client.auth.updateUser({ password });
+      window.alert(error ? "Password tidak dapat diperbarui: " + error.message : "Password berhasil diatur. Berikutnya Anda dapat masuk dengan email dan password.");
+    };
     document.getElementById("rumaSignOut").onclick = async () => {
       const { error } = await client.auth.signOut();
       if (error) window.alert("Gagal keluar: " + error.message);
