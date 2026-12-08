@@ -48,11 +48,11 @@
   gate.id = "rumaAuthGate";
   gate.innerHTML = `<form class="ruma-auth-card" id="rumaAuthForm">
     <h1>Masuk ke Ruma</h1>
-    <p>Gunakan tautan masuk yang dikirim lewat email untuk melihat dan menyimpan aset rumah dengan aman.</p>
+    <p>Masuk dengan email dan password untuk melihat serta menyimpan aset rumah dengan aman.</p>
     <label for="rumaAuthEmail">Email</label>
     <input id="rumaAuthEmail" name="email" type="email" autocomplete="email" required placeholder="nama@email.com">
     <div id="rumaAuthMessage" role="status" aria-live="polite"></div>
-    <button class="btn-primary" type="submit" style="width:100%">Kirim tautan masuk</button>
+    <button class="btn-primary" type="submit" style="width:100%">Masuk</button>\n    <button id="rumaMagicLink" type="button" style="width:100%;margin-top:10px;border:0;background:none;color:#286b50;font-weight:700;cursor:pointer">Kirim tautan login sebagai gantinya</button>
   </form>`;
   document.body.appendChild(gate);
 
@@ -185,7 +185,7 @@
       bar.id = "rumaAccountBar";
       target.prepend(bar);
     }
-    bar.innerHTML = `<span>${escapeHtml(user.email || "Akun tersambung")}</span><button type="button" id="rumaSignOut">Keluar</button>`;
+    bar.innerHTML = `<span>${escapeHtml(user.email || "Akun tersambung")}</span><button type="button" id="rumaSetPassword">Atur password</button><button type="button" id="rumaSignOut">Keluar</button>`;\n    document.getElementById("rumaSetPassword").onclick = async () => {\n      const password = window.prompt("Buat password baru (minimal 8 karakter):");\n      if (password === null) return;\n      if (password.length < 8) { window.alert("Password minimal 8 karakter."); return; }\n      const { error } = await client.auth.updateUser({ password });\n      window.alert(error ? "Password tidak dapat diperbarui: " + error.message : "Password berhasil diatur. Berikutnya Anda dapat masuk dengan email dan password.");\n    };
     document.getElementById("rumaSignOut").onclick = async () => {
       const { error } = await client.auth.signOut();
       if (error) window.alert("Gagal keluar: " + error.message);
@@ -203,13 +203,23 @@
 
   document.getElementById("rumaAuthForm").addEventListener("submit", async (event) => {
     event.preventDefault();
-    const email = new FormData(event.currentTarget).get("email");
-    showMessage("Mengirim tautan masuk…", false);
+    const values = new FormData(event.currentTarget);
+    const email = String(values.get("email") || "").trim();
+    const password = String(values.get("password") || "");
+    showMessage("Memeriksa akun…", false);
+    const { error } = await client.auth.signInWithPassword({ email, password });
+    showMessage(error ? "Tidak dapat masuk: " + error.message : "Berhasil masuk.", !!error);
+  });
+
+  document.getElementById("rumaMagicLink").addEventListener("click", async () => {
+    const email = String(document.getElementById("rumaAuthEmail").value || "").trim();
+    if (!email) { showMessage("Masukkan email terlebih dahulu."); return; }
+    showMessage("Mengirim tautan login…", false);
     const { error } = await client.auth.signInWithOtp({
       email,
       options: { emailRedirectTo: window.location.origin }
     });
-    showMessage(error ? "Tidak dapat mengirim tautan: " + error.message : "Tautan masuk sudah dikirim. Buka email Anda di perangkat ini.", !!error);
+    showMessage(error ? "Tidak dapat mengirim tautan: " + error.message : "Tautan login sudah dikirim. Buka email Anda di perangkat ini.", !!error);
   });
 
   document.addEventListener("click", async (event) => {
