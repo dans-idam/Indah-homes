@@ -37,23 +37,32 @@ const routineDefaults=[{id:'water-tank',name:'Pembersihan toren air',icon:'💧'
     gate.innerHTML='<section style="width:min(420px,100%);background:#fff;border:1px solid #e8ece8;border-radius:18px;padding:28px"><h1 style="font-size:23px">Masuk ke Ruma</h1><p>Koneksi login belum termuat. Periksa koneksi internet lalu muat ulang halaman.</p><label>Email</label><input type="email" autocomplete="email" style="display:block;width:100%;height:44px;margin:8px 0 14px;padding:0 12px;border:1px solid #e8ece8;border-radius:10px"><label>Password</label><input type="password" autocomplete="current-password" style="display:block;width:100%;height:44px;margin:8px 0 14px;padding:0 12px;border:1px solid #e8ece8;border-radius:10px"><button onclick="location.reload()" style="width:100%;padding:12px;background:#286b50;color:white;border:0;border-radius:10px">Muat ulang koneksi login</button></section>';
     document.body.appendChild(gate);
   }
+  var appLoaded=false;
   function loadApp(){
+    if(appLoaded) return;
+    appLoaded=true;
     var app=document.createElement("script");
     app.src="/supabase.js";
     app.onerror=showAuthLoadError;
     document.body.appendChild(app);
   }
+  var fallbackStarted=false;
   function loadFallback(){
+    if(fallbackStarted) return;
+    fallbackStarted=true;
+    clearTimeout(primaryTimer);
     var fallback=document.createElement("script");
     fallback.src="https://unpkg.com/@supabase/supabase-js@2";
-    fallback.onload=loadApp;
-    fallback.onerror=showAuthLoadError;
+    var fallbackTimer=setTimeout(showAuthLoadError,5000);
+    fallback.onload=function(){clearTimeout(fallbackTimer);loadApp();};
+    fallback.onerror=function(){clearTimeout(fallbackTimer);showAuthLoadError();};
     document.head.appendChild(fallback);
   }
   var primary=document.createElement("script");
   primary.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
-  primary.onload=loadApp;
+  primary.onload=function(){clearTimeout(primaryTimer);loadApp();};
   primary.onerror=loadFallback;
+  var primaryTimer=setTimeout(loadFallback,5000);
   document.head.appendChild(primary);
 })();
 </script><script>
